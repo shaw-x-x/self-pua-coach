@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>今日督学</title>
+<link rel="stylesheet" href="ball.css">
+</head>
+<body class="panel-body">
+<div class="fp-wrap" id="wrap">
+  <div class="fp-card" role="dialog" aria-label="今日督学">
+    <div class="fp-head">
+      <b>今日督学</b>
+      <span class="fp-sub" id="sub"></span>
+      <button class="fp-x" id="close" type="button" title="收起" aria-label="收起">×</button>
+    </div>
+    <div class="fp-body">
+      <div class="fp-stats" id="stats">加载中…</div>
+      <div class="fp-sec">今日清单 · 点开提交反馈</div>
+      <div class="fp-list" id="list"></div>
+      <div class="fp-ops">
+        <button class="btn primary" id="urge" type="button">催我一下</button>
+        <button class="btn" id="gen" type="button">生成今日清单</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="panel.js"></script>
+</body>
+</html>

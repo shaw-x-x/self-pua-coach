@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>悬浮球缩放</title>
+<link rel="stylesheet" href="ball.css">
+</head>
+<body class="zoom-body">
+<div class="zbar" role="group" aria-label="悬浮球缩放">
+  <button type="button" id="out" title="缩小悬浮球" aria-label="缩小悬浮球">−</button>
+  <span class="pct" id="pct" aria-live="polite">74%</span>
+  <button type="button" id="in" title="放大悬浮球" aria-label="放大悬浮球">＋</button>
+</div>
+<script src="zoom.js"></script>
+</body>
+</html>

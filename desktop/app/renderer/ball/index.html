@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>今日督学</title>
+<link rel="stylesheet" href="ball.css">
+</head>
+<body class="ball-body">
+<div id="ball" role="button" aria-label="今日督学悬浮球：单击打开今日督学，按住拖动，右键调整大小" title="今日督学 · 单击打开 · 按住拖动 · 右键缩放">
+  <svg class="ring" viewBox="0 0 56 56" aria-hidden="true"><circle class="bg" cx="28" cy="28" r="24"/><circle class="fg" id="arc" cx="28" cy="28" r="24"/></svg>
+  <span class="val" id="val">0%</span><i class="dot" id="dot"></i>
+</div>
+<script src="ball.js"></script>
+</body>
+</html>

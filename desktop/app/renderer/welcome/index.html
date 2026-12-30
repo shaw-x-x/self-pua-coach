@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>欢迎使用 · 自我 PUA 督学</title>
+<link rel="stylesheet" href="welcome.css">
+</head>
+<body>
+<header class="ob-top">
+  <div class="ob-brand"><span class="app-ico"></span><b>自我 PUA 督学</b><span class="ver" id="ob-ver">v—</span></div>
+  <ol class="ob-steps" id="ob-steps">
+    <li data-s="1" class="on">载入数据</li>
+    <li data-s="2">模型（可选）</li>
+    <li data-s="3">知识库（可选）</li>
+  </ol>
+</header>
+
+<main class="ob-main">
+  <section class="ob-step" id="step-1">
+    <h1>欢迎使用「自我 PUA 督学」</h1>
+    <p class="ob-lead">它把「知识库薄弱点 → 今日清单 → 日历排程 → 提交反馈 → 掌握度回写」做成一条本地桌面流水线：排程时段、时长额度、五要素校验与掌握度计算由本地规则引擎保证；模型只负责文案与督学语气；数据只保存在本机，无账号、无遥测。</p>
+    <div class="ob-card">
+      <label class="chk"><input type="checkbox" id="ob-sample" checked><span><b>载入示例数据</b>：10 个示例知识点与初始排程（含 1 条已完成反馈、1 笔顺延欠账）。之后可随时在主窗口点「重置」恢复示例数据。</span></label>
+      <div class="note">取消勾选则以空白知识库开始（之后仍可用主窗口「重置」载入示例数据）。</div>
+    </div>
+    <p class="ob-hint">接下来两步都可以跳过，之后随时在主窗口或「设置」里补充。</p>
+  </section>
+
+  <section class="ob-step" id="step-2" hidden>
+    <h1>模型（可选）</h1>
+    <p class="ob-lead">配置后，「生成今日清单」的五要素文案、「催我一下」与反馈后的督学语气由模型生成（OpenAI 兼容接口）；未配置或调用失败时自动回退本地模板，核心规则不受影响。</p>
+    <div class="row"><label for="ob-preset">快速预设</label>
+      <select id="ob-preset"><option value="">自定义…</option></select></div>
+    <div class="row"><label for="ob-url">Base URL</label>
+      <input type="text" id="ob-url" placeholder="https://api.deepseek.com/v1" autocomplete="off" spellcheck="false"></div>
+    <div class="row"><label for="ob-key">API Key</label>
+      <input type="password" id="ob-key" placeholder="sk-..." autocomplete="off" spellcheck="false">
+      <button class="btn mini" type="button" id="ob-eye">显示</button></div>
+    <div class="row"><label for="ob-model">模型名</label>
+      <input type="text" id="ob-model" placeholder="deepseek-chat" autocomplete="off" spellcheck="false"></div>
+    <div class="note" id="ob-mnote">接口需兼容 OpenAI：POST {Base URL}/chat/completions。API Key 由系统凭据（DPAPI）加密保存在本机，仅主进程可读，不写入配置文件、不返回页面。</div>
+    <div class="actions"><button class="btn" type="button" id="ob-test">测试连接</button></div>
+  </section>
+
+  <section class="ob-step" id="step-3" hidden>
+    <h1>知识库（Obsidian，可选）</h1>
+    <p class="ob-lead">选择你的 Obsidian 仓库文件夹后，每次提交学习反馈都会把掌握度台账回写到 <code>10-索引层/记录/掌握度台账.md</code>（当前掌握度总览 + 反馈流水）。只读写这一个文件，不扫描、不修改仓库内其他笔记；写入失败不影响本地反馈。</p>
+    <div class="row"><label for="ob-vault">仓库文件夹</label>
+      <input type="text" id="ob-vault" placeholder="例如 C:\Users\你\Documents\个人知识库" autocomplete="off" spellcheck="false">
+      <button class="btn mini" type="button" id="ob-vpick">选择文件夹…</button></div>
+    <div class="vault-box" id="ob-vstatus">未选择仓库：反馈只更新本地掌握度（之后可在「设置 → 知识库」中再选择）。</div>
+  </section>
+</main>
+
+<footer class="ob-foot">
+  <button class="btn" type="button" id="ob-back" hidden>上一步</button>
+  <span class="ob-grow"></span>
+  <button class="btn ghost" type="button" id="ob-skip" hidden>跳过此步</button>
+  <button class="btn primary" type="button" id="ob-next">下一步</button>
+</footer>
+<div id="toasts" aria-live="polite"></div>
+<script src="welcome.js"></script>
+</body>
+</html>

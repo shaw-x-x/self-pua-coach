@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>自我 PUA 督学</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="win" id="app" role="dialog" aria-label="自我 PUA 督学">
+  <header class="win-title" id="app-bar">
+    <span class="app-ico"></span>
+    <b>自我 PUA 督学</b>
+    <span class="sub">知识库薄弱点 → 今日清单 → 日历排程 → 反馈闭环</span>
+    <span class="win-ctrls">
+      <button id="wc-min" title="最小化（收起为标题栏）" aria-label="最小化"><svg viewBox="0 0 12 12"><path d="M2 6h8"/></svg></button>
+      <button id="wc-max" title="最大化" aria-label="最大化"><svg id="ico-max" viewBox="0 0 12 12"><rect x="2" y="2" width="8" height="8" rx="1"/></svg></button>
+    </span>
+  </header>
+  <div class="win-body" id="app-body">
+    <main class="pane-cal">
+      <div class="bar">
+        <button id="w-prev" title="上一周" aria-label="上一周">‹</button><button id="w-today">本周</button><button id="w-next" title="下一周" aria-label="下一周">›</button>
+        <span id="cal-range"></span>
+        <span class="legend">紫 待学习 · 黄 欠账 · 绿 已完成 · 红 逾期</span>
+      </div>
+      <div class="grid-scroll">
+        <div class="day-heads" id="day-heads"></div>
+        <div id="grid-body"></div>
+      </div>
+      <div class="cal-foot">不重叠 · 不超当日额度（工作日 1–2h / 周末 8h） · 过去封存只读</div>
+    </main>
+    <aside class="pane-agent">
+      <div class="card">
+        <div class="date-line"><b id="ag-date"></b>
+          <span class="budgets"><span>工作日额度</span>
+            <button class="budget" data-b="60">60′</button><button class="budget" data-b="90">90′</button><button class="budget" data-b="120">120′</button>
+          </span>
+        </div>
+        <div class="stats" id="ag-stats"></div>
+      </div>
+      <div class="ops">
+        <button class="btn primary" id="act-gen">生成今日清单</button>
+        <button class="btn" id="act-next">推进到明天 →</button>
+        <button class="btn" id="act-urge">催我一下</button>
+        <button class="btn" id="act-reset">重置</button>
+      </div>
+      <div class="cards">
+        <div class="card"><h4>今日清单 · 点开提交反馈<span class="h4-cnt"></span></h4><div id="today-list"></div></div>
+        <div class="card"><h4>督学频道<span class="h4-cnt"></span></h4><div class="feed" id="feed"></div></div>
+        <div class="card"><h4>本周复盘</h4><div class="review-line" id="week-review"></div></div>
+        <div class="card">
+          <h4>知识库薄弱点 Top3</h4>
+          <div id="kb-list"></div>
+          <div class="kb-foot">掌握度 &lt;85% 才计入薄弱点。数据源：内置示例 · 正式版经源码 <b>KB_ADAPTER</b> 接入个人知识库 <button class="btn mini" id="kb-connect">知识库设置</button></div>
+          <div class="kb-foot" id="model-foot">模型：本地规则（未配置） <button class="btn mini" id="model-open">模型设置</button></div>
+          <div class="kb-foot" id="obs-foot">Obsidian 台账：检测中… <button class="btn mini" id="obs-open">仓库设置</button></div>
+        </div>
+      </div>
+    </aside>
+  </div>
+  <span class="rz rz-n" data-dn="n"></span><span class="rz rz-s" data-dn="s"></span>
+  <span class="rz rz-e" data-dn="e"></span><span class="rz rz-w" data-dn="w"></span>
+  <span class="rz rz-ne" data-dn="ne"></span><span class="rz rz-nw" data-dn="nw"></span>
+  <span class="rz rz-se" data-dn="se"></span><span class="rz rz-sw" data-dn="sw"></span>
+</div>
+
+<div class="fab" id="fab" role="button" tabindex="0" aria-haspopup="dialog" aria-expanded="false" aria-label="督学悬浮球：点击打开今日督学，按住可拖动" title="点击打开今日督学 · 按住拖动">
+  <svg class="fab-ring" viewBox="0 0 56 56"><circle class="bg" cx="28" cy="28" r="24"/><circle class="fg" id="fab-arc" cx="28" cy="28" r="24"/></svg>
+  <span class="fab-val" id="fab-val">0%</span><i class="fab-dot" id="fab-dot"></i>
+</div>
+<div class="fab-zoom" id="fab-zoom" role="group" aria-label="悬浮球缩放">
+  <button type="button" id="fab-zout" title="缩小悬浮球" aria-label="缩小悬浮球">−</button>
+  <span class="pct" id="fab-zpct" aria-hidden="true">100%</span>
+  <button type="button" id="fab-zin" title="放大悬浮球" aria-label="放大悬浮球">＋</button>
+</div>
+<div id="fab-panel" role="dialog" aria-label="今日督学" aria-modal="false"></div>
+
+<div id="modal-root"><div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="md-title"></div></div>
+<div id="toast-root" role="status" aria-live="polite" aria-atomic="false"></div>
+<div id="sr-feed" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+<div id="drag-hint"></div>
+
+<script src="app.js"></script>
+</body>
+</html>

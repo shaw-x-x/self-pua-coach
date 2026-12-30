@@ -1,0 +1,67 @@
+{
+  "name": "self-pua-coach",
+  "productName": "自我PUA督学",
+  "version": "0.2.0",
+  "description": "自我 PUA 督学 Agent · 本地桌面版",
+  "author": "自我PUA督学",
+  "main": "app/main/main.js",
+  "private": true,
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "icons": "node scripts/gen-ico.js",
+    "dist": "node scripts/gen-ico.js && electron-builder --win nsis --x64 --publish never && node scripts/make-feed.js",
+    "dist:dir": "node scripts/gen-ico.js && electron-builder --win dir --x64 --publish never",
+    "feed": "node scripts/make-feed.js",
+    "publish:github": "node scripts/publish-github.js"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  },
+  "build": {
+    "appId": "com.selfpua.coach",
+    "productName": "自我PUA督学",
+    "copyright": "Copyright © 2026 自我PUA督学",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "app/**/*",
+      "package.json"
+    ],
+    "asar": true,
+    "npmRebuild": false,
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "artifactName": "自我PUA督学-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "自我PUA督学",
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false,
+      "include": "build/installer.nsh",
+      "installerLanguages": [
+        "zh_CN"
+      ],
+      "artifactName": "自我PUA督学-Setup-${version}.${ext}"
+    }
+  }
+}

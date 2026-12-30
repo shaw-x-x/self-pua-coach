@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>设置 · 自我 PUA 督学</title>
+<link rel="stylesheet" href="settings.css">
+</head>
+<body>
+<header class="set-top">
+  <div class="set-brand"><span class="app-ico"></span><b>设置</b><span class="ver" id="ver">v—</span></div>
+  <nav class="set-nav" aria-label="设置分区">
+    <button type="button" data-go="model" class="on">模型</button>
+    <button type="button" data-go="vault">知识库</button>
+    <button type="button" data-go="data">数据与存储</button>
+    <button type="button" data-go="general">通用</button>
+    <button type="button" data-go="about">关于</button>
+  </nav>
+</header>
+
+<main class="set-main" id="main">
+
+  <section class="sec" id="sec-model">
+    <h2>模型配置（OpenAI 兼容接口）</h2>
+    <p class="sec-sub">配置后，「生成今日清单」的五要素（内容 / 材料方法 / 目标 / 预期成效 / 验收标准）、「催我一下」与反馈后的督学语气由模型生成；排程时段、时长额度、拖拽校验与掌握度计算仍由本地规则引擎保证。未配置或调用失败时自动回退本地模板。</p>
+    <div class="row"><label for="md-preset">快速预设</label>
+      <select id="md-preset"><option value="">自定义…</option></select></div>
+    <div class="row"><label for="md-url">Base URL</label>
+      <input type="text" id="md-url" placeholder="https://api.deepseek.com/v1" autocomplete="off" spellcheck="false"></div>
+    <div class="row"><label for="md-key">API Key</label>
+      <input type="password" id="md-key" placeholder="sk-..." autocomplete="off" spellcheck="false">
+      <button class="btn mini" type="button" id="md-eye">显示</button></div>
+    <div class="row"><label for="md-model">模型名</label>
+      <input type="text" id="md-model" placeholder="deepseek-chat" autocomplete="off" spellcheck="false"></div>
+    <div class="note" id="md-note">接口需兼容 OpenAI：POST {Base URL}/chat/completions。API Key 由系统凭据（DPAPI）加密保存于本机，仅主进程可读，不写入配置文件、不返回页面。</div>
+    <div class="actions">
+      <button class="btn" type="button" id="md-test">测试连接</button>
+      <button class="btn primary" type="button" id="md-save">保存配置</button>
+      <button class="btn danger" type="button" id="md-clear">清除配置</button>
+    </div>
+  </section>
+
+  <section class="sec" id="sec-vault">
+    <h2>知识库（Obsidian）</h2>
+    <p class="sec-sub">每次提交学习反馈后，掌握度台账自动回写到所选仓库的 <code>10-索引层/记录/掌握度台账.md</code>（当前掌握度总览 + 反馈流水）。只读写这一个文件，不扫描、不修改仓库内其他笔记；写入失败不影响本地反馈与掌握度更新。</p>
+    <div class="vault-box" id="vault-status">检测中…</div>
+    <div class="row"><label for="vault-path">仓库路径</label>
+      <input type="text" id="vault-path" placeholder="例如 C:\Users\你\Documents\个人知识库" autocomplete="off" spellcheck="false">
+      <button class="btn mini" type="button" id="vault-pick">选择文件夹…</button></div>
+    <div class="actions">
+      <button class="btn primary" type="button" id="vault-save">保存路径</button>
+      <button class="btn" type="button" id="vault-clear">清除路径</button>
+    </div>
+    <div class="note" id="vault-note">首次启动时若检测到本机 Obsidian 当前打开的库，会自动填入一次；之后完全以这里的选择为准。</div>
+  </section>
+
+  <section class="sec" id="sec-data">
+    <h2>数据与存储</h2>
+    <p class="sec-sub">所有学习数据只保存在本机当前用户目录，不上传云端、无账号、无遥测。所有写入为原子写并保留最近 3 份每日备份。</p>
+    <div class="kv"><span>用户数据目录</span><code id="p-userData">—</code><button class="btn mini" type="button" data-open="userData">打开</button></div>
+    <div class="kv"><span>学习数据 state.json</span><code id="p-state">—</code><button class="btn mini" type="button" data-open="data">打开数据目录</button></div>
+    <div class="kv"><span>配置文件 config.json</span><code id="p-config">—</code><span class="kv-note">不含 API Key</span></div>
+    <div class="kv"><span>运行日志</span><code id="p-logs">—</code><button class="btn mini" type="button" data-open="logs">打开日志目录</button></div>
+    <div class="note">API Key 存于用户数据目录的 secret.bin（Windows DPAPI 加密，仅当前 Windows 用户可解密）。</div>
+  </section>
+
+  <section class="sec" id="sec-general">
+    <h2>通用</h2>
+    <div class="row"><label for="st-close">关闭主窗口时</label>
+      <select id="st-close">
+        <option value="1">最小化到托盘（推荐，督学继续运行）</option>
+        <option value="0">退出程序</option>
+      </select></div>
+    <div class="row"><label for="st-auto">开机自启</label>
+      <label class="chk"><input type="checkbox" id="st-auto"><span>登录 Windows 后自动启动（当前用户，无需管理员权限）</span></label></div>
+    <div class="row"><label for="st-ball">悬浮球</label>
+      <label class="chk"><input type="checkbox" id="st-ball"><span>在桌面显示置顶悬浮球（也可从托盘菜单切换）</span></label></div>
+    <div class="note">退出应用请使用托盘菜单「退出」；退出时所有窗口关闭且数据已落盘。</div>
+  </section>
+
+  <section class="sec" id="sec-about">
+    <h2>更新与关于</h2>
+    <div class="about-box">
+      <div class="about-ico"></div>
+      <div>
+        <b id="ab-name">自我 PUA 督学</b>
+        <div class="about-ver" id="ab-ver">版本 —</div>
+        <div class="about-desc">知识库薄弱点 → 今日清单 → 日历排程 → 反馈闭环 → 掌握度回写。本地桌面版，无本地端口、无浏览器依赖。</div>
+      </div>
+    </div>
+    <div class="row"><label for="up-auto">自动检查更新</label>
+      <label class="chk"><input type="checkbox" id="up-auto"><span>启动后自动检查新版本（仅安装版且存在更新源时联网检查）</span></label></div>
+    <div class="row"><label for="up-feed">更新源地址</label>
+      <input type="text" id="up-feed" placeholder="https://example.com/updates/（可选；留空则使用安装包内置的更新源）" autocomplete="off" spellcheck="false">
+      <button class="btn mini" type="button" id="up-feed-save">保存</button></div>
+    <div class="note" id="up-status">尚未检查更新。</div>
+    <div class="actions">
+      <button class="btn" type="button" id="up-check">检查更新</button>
+      <button class="btn primary" type="button" id="up-install" hidden>重启并安装</button>
+    </div>
+    <div class="note" id="up-note">更新包与清单（latest.yml、安装包、.blockmap）托管在 HTTPS 静态目录；未配置更新源时请手动下载新安装包覆盖安装。开发运行模式不联网检查更新。</div>
+  </section>
+
+</main>
+<div id="toasts" aria-live="polite"></div>
+<script src="settings.js"></script>
+</body>
+</html>
