@@ -53,16 +53,19 @@ async function api(method, p, body) {
   }
   for (const f of files) {
     const name = path.basename(f);
+    // GitHub 上传接口会丢弃非 ASCII 文件名（中文会被剥掉）→ 附件统一用 ASCII 名；latest.yml 内的 url 由 electron-builder 生成为 ASCII（slug 化）名
+    const slug = String(pkg.name || 'app').replace(/[^a-z0-9]+/gi, '-').toLowerCase();
+    const ascii = name === 'latest.yml' ? name : name.replace(/^.*?-Setup-/i, slug + '-setup-').replace(/[^\x20-\x7e]/g, '');
     const buf = fs.readFileSync(f);
     // 已存在同名 asset（重跑发布）→ 先删除再上传
-    const old = (rel.assets || []).find(a => a.name === name);
-    if (old) { await api('DELETE', `/repos/${owner}/${repo}/releases/assets/${old.id}`); console.log('  - 覆盖已有 ' + name); }
-    const upUrl = String(rel.upload_url).replace(/\{.*$/, '') + '?name=' + encodeURIComponent(name);
+    const old = (rel.assets || []).find(a => a.name === ascii);
+    if (old) { await api('DELETE', `/repos/${owner}/${repo}/releases/assets/${old.id}`); console.log('  - 覆盖已有 ' + ascii); }
+    const upUrl = String(rel.upload_url).replace(/\{.*$/, '') + '?name=' + encodeURIComponent(ascii);
     const r = await fetch(upUrl, { method: 'POST', headers: { ...headers, 'Content-Type': 'application/octet-stream', 'Content-Length': String(buf.length) }, body: buf });
     const txt = await r.text();
-    if (!r.ok) throw new Error('上传 ' + name + ' 失败: ' + r.status + ' ' + txt.slice(0, 200));
+    if (!r.ok) throw new Error('上传 ' + ascii + ' 失败: ' + r.status + ' ' + txt.slice(0, 200));
     const aj = JSON.parse(txt);
-    console.log('  + ' + name + ' (' + buf.length + ' bytes) ' + (aj.browser_download_url || ''));
+    console.log('  + ' + ascii + ' (' + buf.length + ' bytes) ' + (aj.browser_download_url || ''));
   }
   console.log('发布完成: ' + rel.html_url);
 })().catch(e => { console.error(e.message || e); process.exit(1); });
