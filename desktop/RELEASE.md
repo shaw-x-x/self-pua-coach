@@ -21,15 +21,24 @@ npm run dist
 
 ## 3. 更新源
 
-### 方案 A：GitHub Releases（应用内置更新源，推荐）
+### 方案 A：GitHub Releases（应用内置更新源，推荐，当前 v0.2.0 已采用）
+正式仓库：`shaw-x-x/self-pua-coach`（公开）。当前发布流程（在 `desktop/` 下执行）：
 ```powershell
-$env:GH_TOKEN="<GitHub Personal Access Token，需 repo 写权限>"
-node scripts/publish-github.js <owner>/<repo>
+$env:GH_TOKEN="<GitHub PAT，需 Contents + Administration 写权限>"
+$env:ELECTRON_MIRROR="https://npmmirror.com/mirrors/electron/"
+$env:ELECTRON_BUILDER_BINARIES_MIRROR="https://cdn.npmmirror.com/binaries/electron-builder-binaries/"
+# 1) 改 package.json 版本号后：清理 dist → 构建带内置 GitHub 更新源的安装包（写入 resources/app-update.yml 与 dist/latest.yml）
+cmd /c rmdir /s /q dist
+node scripts/gen-ico.js
+npx electron-builder --win nsis --x64 --publish never -c.publish.provider=github -c.publish.owner=shaw-x-x -c.publish.repo=self-pua-coach
+# 2) 发布 Release（创建/复用 v<version>，上传安装包、blockmap、latest.yml；附件用 ASCII 文件名，与 latest.yml 内 url 一致）
+node scripts/publish-github.js shaw-x-x/self-pua-coach
+# 3) 推送源码（可选）：git add -A desktop && git commit -m "..." && git push origin main
 ```
-- 构建时写入内置更新源（`resources/app-update.yml`：provider=github、owner、repo），创建 Release 并上传安装包、blockmap、latest.yml。
-- 用户无需填写更新源地址；`设置 → 更新与关于 → 检查更新` 即可发现新版本并后台下载，完成后点「重启并安装」。
-- 只想先生成带 GitHub 更新源的安装包、暂不上传：`node scripts/publish-github.js <owner>/<repo> --build-only`。
-- 发布前需把代码推到同一个 GitHub 仓库（`package.json` 无需 `repository` 字段，owner/repo 由脚本参数传入）。
+- 用户安装包内置更新源（`resources/app-update.yml`：provider=github、owner、repo），无需填写更新源地址；`设置 → 更新与关于 → 检查更新` 即可发现新版本、后台下载，完成后点「重启并安装」。
+- 注意：GitHub 上传接口会丢弃非 ASCII 文件名（中文会被剥掉），所以 Release 附件与 `latest.yml` 里的 url 都是 `self-pua-coach-setup-<ver>.exe`（由安装包内置的 electron-builder github 源生成）；本地安装包文件名仍是 `自我PUA督学-Setup-<ver>.exe`。
+- 权限自检：`node scripts/gh-check.js shaw-x-x/self-pua-coach`（会做一次 draft Release 探测并立即删除）。
+- 若想手动发布到其他 GitHub 仓库：把上面 owner/repo 替换即可（`.publish-github.js` 的参数也相应替换）。
 
 ### 方案 B：任意 HTTPS 静态目录（手动上传）
 1. 把 `dist/` 下的安装包、`.blockmap`、`latest.yml` 三个文件上传到同一目录（如对象存储/CDN 的 `https://example.com/spua/`）。
